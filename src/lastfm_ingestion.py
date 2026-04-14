@@ -22,7 +22,7 @@ def get_lastfm_data():
 
     while True:
         params = {
-            'method': 'user.gettoptracks',
+            'method': 'user.getrecenttracks',
             'user': USER_ID,
             'api_key': API_KEY,
             'format': 'json',
@@ -79,8 +79,9 @@ def get_lastfm_data():
 def insert_tracks_into_db(tracks):
     conn = get_db_connection()
     cursor = conn.cursor()
+    cursor.execute("CREATE TABLE IF NOT EXISTS lastfm_tracks_dump (id SERIAL PRIMARY KEY, name VARCHAR(255), artist VARCHAR(255), playcount INT)")
     for track in tracks:
-        cursor.execute("INSERT INTO tracks (name, artist, playcount) VALUES (%s, %s, %s)", (track['name'], track['artist']['#text'], track['playcount']))
+        cursor.execute("INSERT INTO lastfm_tracks_dump (name, artist, playcount) VALUES (%s, %s, %s)", (track['name'], track['artist']['#text'], track['playcount']))
     conn.commit()
     cursor.close()
     conn.close()
